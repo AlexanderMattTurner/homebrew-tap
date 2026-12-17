@@ -7,8 +7,8 @@ class AgentGlovebox < Formula
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/archive/refs/tags/v0.119.0.tar.gz"
-  sha256 "eb7a25cbc004aec18f101b51cff40f9c651d7b47a1c9a04ba47706b5820281c3"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.120.0/agent-glovebox-0.120.0.tar.gz"
+  sha256 "124fb6440a90c8eda8a9b9dfed108bca83c47515ed2bfbd26048703baaf3330b"
   license "Apache-2.0"
 
   # packaging/stage.sh installs pyproject.toml's `product` and `cli` groups with uv, by uv.lock's hashes.
@@ -27,11 +27,19 @@ class AgentGlovebox < Formula
     # launcher/cli.py puts packaging/python on sys.path. Its glovebox package links to
     # launcher/ and sandbox/.
     libexec.install (buildpath/"staged/usr/lib/glovebox").children
-    # launcher/mac/lima.py also sends the VM these inputs of packaging/runtime.sh.
-    (buildpath/"launcher/mac/runtime-inputs").read.split.each do |path|
-      (libexec/path).dirname.install buildpath/path
-    end
+    # The staged tree holds no launcher/mac, so install it before stamping its files.
     (libexec/"launcher").install buildpath/"launcher/mac"
+    mac = libexec/"launcher/mac"
+    # nfpm.yaml sets no release, so dpkg records the bare version.
+    (mac/"release").write version.to_s
+    # The VM installs this release's packages from its signed apt repository, as ./setup does on Linux.
+    nfpm = buildpath/"packaging/nfpm"
+    sources = (nfpm/"glovebox.sources").read.sub("/latest/download/", "/download/v#{version}/")
+    inreplace mac/"lima.yaml" do |s|
+      # Each line of a YAML block scalar takes the placeholder's indent.
+      s.sub!("@APT_KEYRING@", (nfpm/"glovebox-archive-keyring.asc").read.lines.join("      ").chomp)
+      s.sub!("@APT_SOURCES@", sources.lines.join("      ").chomp)
+    end
     (bin/"glovebox").write <<~SH
       #!/bin/sh
       exec "#{libexec}/python/bin/python3" -I "#{libexec}/launcher/cli.py" "$@"
@@ -48,7 +56,7 @@ class AgentGlovebox < Formula
 
   test do
     cd libexec/"packaging/python" do
-      system libexec/"python/bin/python3", "-c", "from glovebox.launcher.mac.lima import packed; packed()"
+      system libexec/"python/bin/python3", "-c", "import glovebox.launcher.mac.lima"
     end
     assert_match "glovebox", shell_output("#{bin}/glovebox --help")
   end
