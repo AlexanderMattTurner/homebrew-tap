@@ -7,8 +7,8 @@ class AgentGlovebox < Formula
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.121.0/agent-glovebox-0.121.0.tar.gz"
-  sha256 "76ef64da179c1b26486b6b0883802c09624fd07598623cee1196c2b2bab26dda"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.122.0/agent-glovebox-0.122.0.tar.gz"
+  sha256 "e159cb331c868d43787618467eed38372f84d8e14924f9db3a279cd8cd74fb21"
   license "Apache-2.0"
 
   depends_on "uv" => :build
@@ -22,28 +22,21 @@ class AgentGlovebox < Formula
   def install
     system "bash", "packaging/mac.sh", libexec, formula_opt_bin("python@3.13")/"python3.13"
     mac = libexec/"launcher/mac"
+    # The VM installs this release's package from its signed apt repository, as ./setup does on Linux.
     # nfpm.yaml sets no release, so dpkg records the bare version.
     (mac/"release").write version.to_s
-    # The VM installs this release's package from its signed apt repository, as ./setup does on Linux.
-    nfpm = buildpath/"packaging/nfpm"
-    sources = (nfpm/"glovebox.sources").read.sub("/latest/download/", "/download/v#{version}/")
-    inreplace mac/"lima.yaml" do |s|
-      # Each line of a YAML block scalar takes the placeholder's indent.
-      s.sub!("@APT_KEYRING@", (nfpm/"glovebox-archive-keyring.asc").read.lines.join("      ").chomp)
-      s.sub!("@APT_SOURCES@", sources.lines.join("      ").chomp)
-    end
     bin.write_exec_script mac/"glovebox"
   end
 
   def caveats
     <<~EOS
-      Run `glovebox setup` once. It creates and provisions the Lima VM.
+      The first glovebox command creates and provisions the Lima VM, and upgrades it after brew upgrade.
       Run `glovebox uninstall` before `brew uninstall agent-glovebox`.
     EOS
   end
 
   test do
-    # A Mac with no VM names the command that makes one.
-    assert_match "Run glovebox setup", shell_output("#{bin}/glovebox --help 2>&1", 1)
+    # The App client runs on the Mac, from the formula's Python, with no VM.
+    assert_match "usage: glovebox github-app setup", shell_output("#{bin}/glovebox github-app 2>&1", 1)
   end
 end
