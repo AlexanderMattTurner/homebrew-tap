@@ -7,8 +7,8 @@ class AgentGlovebox < Formula
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.122.0/agent-glovebox-0.122.0.tar.gz"
-  sha256 "e159cb331c868d43787618467eed38372f84d8e14924f9db3a279cd8cd74fb21"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.123.0/agent-glovebox-0.123.0.tar.gz"
+  sha256 "d2f4467c3123167923616c55e9f8e86083f095413f5f35f2a6e9b8ccef8758e1"
   license "Apache-2.0"
 
   depends_on "uv" => :build
@@ -30,12 +30,13 @@ class AgentGlovebox < Formula
 
   def caveats
     <<~EOS
-      The first glovebox command creates and provisions the Lima VM, and upgrades it after brew upgrade.
+      Run `glovebox doctor` to provision the Lima VM or upgrade it after brew upgrade.
       Run `glovebox uninstall` before `brew uninstall agent-glovebox`.
     EOS
   end
 
   test do
+    assert_match "glovebox uninstall", shell_output("#{bin}/glovebox --help")
     # The App client runs on the Mac, from the formula's Python, with no VM.
     assert_match "usage: glovebox github-app setup", shell_output("#{bin}/glovebox github-app 2>&1", 1)
   end
