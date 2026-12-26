@@ -7,8 +7,8 @@ class AgentGlovebox < Formula
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.126.0/agent-glovebox-0.126.0.tar.gz"
-  sha256 "617ddf5b1dd2b39c67e999bc51fc87bc8f3db03b609c3c993074098e8d7c05bd"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.127.0/agent-glovebox-0.127.0.tar.gz"
+  sha256 "5ca9ff164bf98412cb28b48341dc4d0106ee05d99a8708e73c336bb75cc8f321"
   license "Apache-2.0"
 
   depends_on "uv" => :build
