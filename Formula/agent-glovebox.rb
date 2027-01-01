@@ -7,8 +7,8 @@ class AgentGlovebox < Formula
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.130.0/agent-glovebox-0.130.0.tar.gz"
-  sha256 "0875ab0c019f7edcf46fe2c6d379a7798351775d7a0635b40fe8987944812548"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.131.0/agent-glovebox-0.131.0.tar.gz"
+  sha256 "bbb5cf0211e2fa087c6098094b34c968ad6922633c1bb8e2b3025040c5c0e98f"
   license "Apache-2.0"
 
   depends_on "uv" => :build
@@ -21,11 +21,10 @@ class AgentGlovebox < Formula
 
   def install
     system "bash", "packaging/mac.sh", libexec, formula_opt_bin("python@3.13")/"python3.13"
-    mac = libexec/"launcher/mac"
     # The VM installs this release's package from its signed apt repository, as ./setup does on Linux.
     # nfpm.yaml sets no release, so dpkg records the bare version.
     (libexec/"launcher/release").write version.to_s
-    bin.write_exec_script mac/"glovebox"
+    bin.write_exec_script libexec/"launcher/mac/glovebox"
   end
 
   def caveats
