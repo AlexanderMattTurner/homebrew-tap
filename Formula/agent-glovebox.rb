@@ -1,14 +1,14 @@
 # Homebrew formula for glovebox on a Mac. packages.yaml stamps a release tag's url and sha256 and
 # pushes this file to AlexanderMattTurner/homebrew-tap, so a Mac user runs
-#   brew install AlexanderMattTurner/tap/agent-glovebox
+#   brew install --yes --formula AlexanderMattTurner/tap/agent-glovebox
 # The Mac `glovebox` runs the Linux product inside one Lima VM.
 class AgentGlovebox < Formula
   desc "Hardware-isolated, firewalled microVM sandbox for AI agent evals and coding"
   homepage "https://github.com/AlexanderMattTurner/agent-glovebox"
   # packaging/homebrew/stamp.sh replaces both lines with a tag's archive and its digest. The
   # committed pair names a real archive, so `brew audit --online` can reach the url.
-  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.131.0/agent-glovebox-0.131.0.tar.gz"
-  sha256 "bbb5cf0211e2fa087c6098094b34c968ad6922633c1bb8e2b3025040c5c0e98f"
+  url "https://github.com/AlexanderMattTurner/agent-glovebox/releases/download/v0.132.0/agent-glovebox-0.132.0.tar.gz"
+  sha256 "359738ab06ca2b86e649c3df943aef3a04966f8e486ef770581b918a0eb76685"
   license "Apache-2.0"
 
   depends_on "uv" => :build
